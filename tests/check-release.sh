@@ -21,7 +21,7 @@ base64 -d <<<"$PUBKEY_B64" > "$RUNNER_TEMP/updater.pub"
 for p in $(jq -r '.platforms | keys[]' "$J"); do
   url=$(jq -r ".platforms[\"$p\"].url" "$J"); name=${url##*/}
   [[ $url == "https://github.com/${GITHUB_REPOSITORY:-stemiwe/easyprax-releases}/releases/download/$TAG/"* ]] || bad "$p: url not in this release: $url"
-  code=$(curl -sIL -o /dev/null -w '%{http_code}' "$url"); [ "$code" = 200 ] && ok "$p: $name resolves" || bad "$p: $url answers $code"
+  code=$(curl -sIL --retry 4 --retry-delay 5 --retry-all-errors -o /dev/null -w '%{http_code}' "$url"); [ "$code" = 200 ] && ok "$p: $name resolves" || bad "$p: $url answers $code"
   [ -s "$DIR/$name" ] || { bad "$p: $name is no asset of $TAG"; continue; }
   jq -r ".platforms[\"$p\"].signature" "$J" | base64 -d > "$RUNNER_TEMP/$p.sig" 2>/dev/null || { bad "$p: signature is not base64"; continue; }
   if out=$(minisign -V -p "$RUNNER_TEMP/updater.pub" -m "$DIR/$name" -x "$RUNNER_TEMP/$p.sig" 2>&1); then
