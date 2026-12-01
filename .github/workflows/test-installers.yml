@@ -1,0 +1,164 @@
+# Tests the installers of one release (usually a prerelease x.y.z-rc.N) before the final is built.
+# Only release files are tested: nothing is built here, no secrets are used, all data is made up.
+name: test installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to test, e.g. v0.1.2 or v0.1.3-rc.1"
+        required: true
+  release:
+    types: [prereleased]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: true
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release:
+    name: latest.json + signatures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: download assets
+        run: |
+          for i in 1 2 3 4 5; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D assets --clobber && break; sleep 30; done
+          ls -la assets
+      - run: sudo apt-get install -y -q minisign >/dev/null
+      - name: check latest.json, URLs, signatures
+        run: bash tests/check-release.sh "$TAG" assets
+
+  windows:
+    name: windows (NSIS)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: download installer
+        run: |
+          for ($i = 0; $i -lt 5; $i++) { gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -D assets -p "*-setup.exe" --clobber; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 30 }
+          $global:LASTEXITCODE = 0; Get-ChildItem assets
+          "VERSION=$($env:TAG.TrimStart('v'))" | Out-File -Append $env:GITHUB_ENV
+      - id: install
+        name: install (silent, /S)
+        run: ./tests/windows.ps1 install $env:VERSION assets out
+      - id: imports
+        name: exe imports only system DLLs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: ./tests/windows.ps1 imports $env:VERSION assets out
+      - id: launch
+        name: launch (alive 20 s, window, no error dialog)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: ./tests/windows.ps1 launch $env:VERSION assets out
+      - uses: actions/cache@v4
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        with:
+          path: ~/.cargo/bin/tauri-driver.exe
+          key: tauri-driver-windows-v2
+      - id: walk
+        name: UI walk (tauri-driver + msedgedriver)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          if (-not (Test-Path ~/.cargo/bin/tauri-driver.exe)) { cargo install tauri-driver --locked --quiet }
+          ./tests/windows.ps1 driver $env:VERSION assets out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:EASYPRAX_DATA_DIR = Join-Path $env:RUNNER_TEMP "walk-data"
+          New-Item -ItemType Directory -Force $env:EASYPRAX_DATA_DIR | Out-Null
+          $drv = Start-Process -FilePath ~/.cargo/bin/tauri-driver.exe -ArgumentList "--native-driver", (Get-Content out/driver-path) -PassThru -RedirectStandardOutput out/tauri-driver.out.log -RedirectStandardError out/tauri-driver.err.log
+          Start-Sleep 3
+          node tests/walk.mjs (Get-Content out/app-path) $env:VERSION out/walk-windows
+          $code = $LASTEXITCODE
+          Stop-Process -Id $drv.Id -Force -ErrorAction SilentlyContinue
+          Get-Process easyprax, msedgedriver, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          exit $code
+      - name: summary
+        if: always()
+        run: |
+          "### Windows $env:TAG`n| step | result |`n|---|---|`n| install | ${{ steps.install.outcome }} |`n| imports | ${{ steps.imports.outcome }} |`n| launch | ${{ steps.launch.outcome }} |`n| UI walk | ${{ steps.walk.outcome }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: out/
+          if-no-files-found: ignore
+
+  linux:
+    name: ${{ matrix.os }} (${{ matrix.fmt }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+        fmt: [deb, appimage]
+    steps:
+      - uses: actions/checkout@v4
+      - name: download installer
+        run: |
+          pat='*.AppImage'; [ "${{ matrix.fmt }}" = deb ] && pat='*.deb'
+          for i in 1 2 3 4 5; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D assets -p "$pat" --clobber && break; sleep 30; done
+          ls -la assets
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: tools (Xvfb, WebKitWebDriver, xdotool)
+        run: |
+          sudo apt-get update -q >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q xvfb imagemagick xdotool webkit2gtk-driver file >/dev/null
+          Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+      - id: glibc
+        name: GLIBC <= 2.35
+        run: bash tests/linux.sh glibc ${{ matrix.fmt }} "$VERSION" assets out
+      - id: install
+        name: install
+        if: ${{ !cancelled() }}
+        run: bash tests/linux.sh install ${{ matrix.fmt }} "$VERSION" assets out
+      - id: launch
+        name: launch (alive 20 s, window, webview)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bash tests/linux.sh launch ${{ matrix.fmt }} "$VERSION" assets out
+      - uses: actions/cache@v4
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        with:
+          path: ~/.cargo/bin/tauri-driver
+          key: tauri-driver-${{ matrix.os }}-v2
+      - id: walk
+        name: UI walk (tauri-driver + WebKitWebDriver)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
+          if [ "${{ matrix.fmt }}" = appimage ] && ! ldconfig -p | grep -q libfuse.so.2; then export APPIMAGE_EXTRACT_AND_RUN=1; fi
+          export EASYPRAX_DATA_DIR=$RUNNER_TEMP/walk-data; mkdir -p "$EASYPRAX_DATA_DIR"
+          ~/.cargo/bin/tauri-driver > out/tauri-driver.log 2>&1 &
+          sleep 3
+          code=0; node tests/walk.mjs "$(cat out/app-path)" "$VERSION" out/walk-${{ matrix.fmt }} || code=$?
+          kill %1 2>/dev/null; pkill -f WebKitWebDriver; pkill -f easyprax; true
+          exit $code
+      - name: summary
+        if: always()
+        run: |
+          printf '### %s %s %s\n| step | result |\n|---|---|\n| GLIBC | %s |\n| install | %s |\n| launch | %s |\n| UI walk | %s |\n' \
+            "${{ matrix.os }}" "${{ matrix.fmt }}" "$TAG" "${{ steps.glibc.outcome }}" "${{ steps.install.outcome }}" "${{ steps.launch.outcome }}" "${{ steps.walk.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.os }}-${{ matrix.fmt }}
+          path: out/
+          if-no-files-found: ignore
+
+  # macOS: not built yet. When a .dmg / .app.tar.gz is released, add a job like this:
+  # macos:
+  #   runs-on: macos-14
+  #   steps: [checkout, download *.dmg, hdiutil attach, codesign --verify, open the app, screencapture]
+  #   (tauri-driver has no macOS support: launch checks only)
