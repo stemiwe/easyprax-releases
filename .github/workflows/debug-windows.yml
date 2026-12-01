@@ -29,7 +29,10 @@ jobs:
           Start-Sleep 3
           $env:WD_CAPS = '{"browserName":"webview2","ms:edgeChromium":true,"ms:edgeOptions":{"binary":"APP","args":[]}}'
           node tests/walk.mjs (Get-Content out/app-path) $env:VERSION out/walk-A
-          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' or Name='easyprax.exe'" | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)".Substring(0, [Math]::Min(600, "$($_.ProcessId) $($_.CommandLine)".Length)) }
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' or Name='easyprax.exe'" | Where-Object { $_.CommandLine -notmatch "--type=" } | ForEach-Object { "PROC $($_.ProcessId) parent $($_.ParentProcessId): $($_.CommandLine)" }
+          whoami; [System.IO.Path]::GetTempPath(); $env:TEMP
+          Get-ChildItem -Force C:\Windows\SystemTemp -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { "SYSTEMP $($_.Name)" }
+          Get-ChildItem -Recurse -Force -Filter DevToolsActivePort C:\Windows\SystemTemp -ErrorAction SilentlyContinue | ForEach-Object { "DTAP $($_.FullName)" }
           Get-ChildItem -Recurse -Force -Filter DevToolsActivePort $env:LOCALAPPDATA, $env:TEMP, $env:RUNNER_TEMP -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName): $(Get-Content $_.FullName -Raw)" }
           Select-String -Path out/edgedriver-A.log -Pattern "Launching|user-data|WEBVIEW2|DevToolsActivePort|webview|Starting" | Select-Object -First 40 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(500, $_.Line.Length)) }
           Stop-Process -Id $d.Id -Force; Get-Process easyprax, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
