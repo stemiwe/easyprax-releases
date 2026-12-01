@@ -23,7 +23,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- session (tauri-driver starts the app) ----
 let sid;
-for (const caps of [{ browserName: "wry", "tauri:options": { application: app } }, { "tauri:options": { application: app } }]) {
+// WD_CAPS: own capabilities as JSON, "APP" = the app path (e.g. native msedgedriver without tauri-driver)
+const capsList = process.env.WD_CAPS ? [JSON.parse(process.env.WD_CAPS.replaceAll('"APP"', JSON.stringify(app)))]
+  : [{ browserName: "wry", "tauri:options": { application: app } }, { "tauri:options": { application: app } }];
+for (const caps of capsList) {
   try { sid = (await wd("POST", "/session", { capabilities: { alwaysMatch: caps } })).sessionId; break; }
   catch (e) { console.log(`· session with ${JSON.stringify(Object.keys(caps))} failed: ${e.message}`); }
 }

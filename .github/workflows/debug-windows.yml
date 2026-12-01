@@ -1,0 +1,38 @@
+# Temporary: find out why msedgedriver cannot attach to the app (DevToolsActivePort). Removed once solved.
+name: debug windows webdriver
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { required: true }
+permissions:
+  contents: read
+env:
+  TAG: ${{ inputs.tag }}
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  debug:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -D assets -p "*-setup.exe"
+          "VERSION=$($env:TAG.TrimStart('v'))" | Out-File -Append $env:GITHUB_ENV
+      - run: ./tests/windows.ps1 install $env:VERSION assets out
+      - run: ./tests/windows.ps1 driver $env:VERSION assets out
+      - name: A direct msedgedriver, verbose
+        continue-on-error: true
+        run: |
+          $env:TAURI_WEBVIEW_AUTOMATION = "true"
+          $d = Start-Process -FilePath (Get-Content out/driver-path) -ArgumentList "--port=4444", "--verbose", "--log-path=$PWD\out\edgedriver-A.log" -PassThru
+          Start-Sleep 3
+          $env:WD_CAPS = '{"browserName":"webview2","ms:edgeChromium":true,"ms:edgeOptions":{"binary":"APP","args":[]}}'
+          node tests/walk.mjs (Get-Content out/app-path) $env:VERSION out/walk-A
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' or Name='easyprax.exe'" | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)".Substring(0, [Math]::Min(600, "$($_.ProcessId) $($_.CommandLine)".Length)) }
+          Get-ChildItem -Recurse -Force -Filter DevToolsActivePort $env:LOCALAPPDATA, $env:TEMP, $env:RUNNER_TEMP -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName): $(Get-Content $_.FullName -Raw)" }
+          Select-String -Path out/edgedriver-A.log -Pattern "Launching|user-data|WEBVIEW2|DevToolsActivePort|webview|Starting" | Select-Object -First 40 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(500, $_.Line.Length)) }
+          Stop-Process -Id $d.Id -Force; Get-Process easyprax, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: debug-windows, path: out/ }
