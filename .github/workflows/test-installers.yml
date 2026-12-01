@@ -114,8 +114,9 @@ jobs:
       - name: tools (Xvfb, WebKitWebDriver, xdotool)
         timeout-minutes: 10
         run: |
-          echo 'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
-          sudo apt-get update -qq
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-ci >/dev/null
+          # apt-get update sometimes hangs on a runner (no output for 10 min): cap each try, retry
+          for i in 1 2 3; do sudo timeout 150 apt-get update -qq && break; echo "apt-get update try $i failed or hung"; done
           sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get install -y -qq --no-install-recommends xvfb imagemagick xdotool x11-utils webkit2gtk-driver file
           Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
           echo "DISPLAY=:99" >> "$GITHUB_ENV"
