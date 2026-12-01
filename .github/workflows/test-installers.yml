@@ -33,7 +33,7 @@ jobs:
         run: |
           for i in 1 2 3 4 5; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D assets --clobber && break; sleep 30; done
           ls -la assets
-      - run: sudo apt-get install -y -q minisign >/dev/null
+      - run: sudo NEEDRESTART_SUSPEND=1 apt-get install -y -qq --no-install-recommends minisign
       - name: check latest.json, URLs, signatures
         run: bash tests/check-release.sh "$TAG" assets
 
@@ -115,8 +115,8 @@ jobs:
         timeout-minutes: 10
         run: |
           echo 'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
-          sudo apt-get update -q >/dev/null
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q xvfb imagemagick xdotool x11-utils webkit2gtk-driver file >/dev/null
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get install -y -qq --no-install-recommends xvfb imagemagick xdotool x11-utils webkit2gtk-driver file
           Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
           echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - id: glibc

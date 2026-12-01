@@ -37,7 +37,7 @@ glibc)
   ;;
 install)
   if [ "$FMT" = deb ]; then
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$PKG" >"$OUT/apt-$FMT.log" 2>&1 || { tail -30 "$OUT/apt-$FMT.log"; echo "FAIL: apt install"; exit 1; }
+    sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get install -y -q "$PKG" >"$OUT/apt-$FMT.log" 2>&1 || { tail -30 "$OUT/apt-$FMT.log"; echo "FAIL: apt install"; exit 1; }
     BIN=$(dpkg -L easyprax 2>/dev/null | grep -E '^/usr/bin/' | head -1)
     [ -x "$BIN" ] || BIN=$(dpkg -L "$(dpkg-deb -f "$PKG" Package)" | grep -E '^/usr/bin/' | head -1)
     [ -x "$BIN" ] || { echo "FAIL: no binary in /usr/bin after install"; exit 1; }
