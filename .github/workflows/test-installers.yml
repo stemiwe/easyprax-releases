@@ -1,6 +1,8 @@
 # Tests the installers of one release (usually a prerelease x.y.z-rc.N) before the final is built.
 # Only release files are tested: nothing is built here, no secrets are used, all data is made up.
 name: test installers
+# the tag in the run name: release.sh finds the run of an rc by it (gate before the final)
+run-name: test installers ${{ inputs.tag || github.event.release.tag_name }}
 
 on:
   workflow_dispatch:
@@ -36,6 +38,9 @@ jobs:
       - run: sudo NEEDRESTART_SUSPEND=1 apt-get install -y -qq --no-install-recommends minisign
       - name: check latest.json, URLs, signatures
         run: bash tests/check-release.sh "$TAG" assets
+      - name: rc feed (channel/latest-rc.json) names this release or a newer one
+        if: ${{ !cancelled() }}
+        run: bash tests/check-feed.sh "$TAG" assets
 
   windows:
     name: windows (NSIS)
