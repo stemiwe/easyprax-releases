@@ -21,31 +21,18 @@ jobs:
           "VERSION=$($env:TAG.TrimStart('v'))" | Out-File -Append $env:GITHUB_ENV
       - run: ./tests/windows.ps1 install $env:VERSION assets out
       - run: ./tests/windows.ps1 driver $env:VERSION assets out
-      - name: A direct msedgedriver, verbose
-        continue-on-error: true
-        run: |
-          $env:TAURI_WEBVIEW_AUTOMATION = "true"
-          $d = Start-Process -FilePath (Get-Content out/driver-path) -ArgumentList "--port=4444", "--verbose", "--log-path=$PWD\out\edgedriver-A.log" -PassThru
-          Start-Sleep 3
-          $env:WD_CAPS = '{"browserName":"webview2","ms:edgeChromium":true,"ms:edgeOptions":{"binary":"APP","args":[]}}'
-          node tests/walk.mjs (Get-Content out/app-path) $env:VERSION out/walk-A
-          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' or Name='easyprax.exe'" | Where-Object { $_.CommandLine -notmatch "--type=" } | ForEach-Object { "PROC $($_.ProcessId) parent $($_.ParentProcessId): $($_.CommandLine)" }
-          whoami; [System.IO.Path]::GetTempPath(); $env:TEMP
-          Get-ChildItem -Force C:\Windows\SystemTemp -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { "SYSTEMP $($_.Name)" }
-          Get-ChildItem -Recurse -Force -Filter DevToolsActivePort C:\Windows\SystemTemp -ErrorAction SilentlyContinue | ForEach-Object { "DTAP $($_.FullName)" }
-          Get-ChildItem -Recurse -Force -Filter DevToolsActivePort $env:LOCALAPPDATA, $env:TEMP, $env:RUNNER_TEMP -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName): $(Get-Content $_.FullName -Raw)" }
-          Select-String -Path out/edgedriver-A.log -Pattern "Launching|user-data|WEBVIEW2|DevToolsActivePort|webview|Starting" | Select-Object -First 40 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(500, $_.Line.Length)) }
-          Stop-Process -Id $d.Id -Force; Get-Process easyprax, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
       - name: B app started by us with remote debugging, msedgedriver attaches
         continue-on-error: true
         run: |
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
+          # WebView2 >= 150 ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS for elevated hosts (CI runners); HKLM policy still counts
+          $k = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+          New-Item -Force -Path $k | Out-Null
+          New-ItemProperty -Force -Path $k -Name "easyprax.exe" -Value "--remote-debugging-port=9222" -PropertyType String | Out-Null
           $env:EASYPRAX_DATA_DIR = Join-Path $env:RUNNER_TEMP "walk-B"
           $app = Start-Process -FilePath (Get-Content out/app-path) -PassThru
           Start-Sleep 15
           Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch "--type=" } | ForEach-Object { "PROC-B $($_.CommandLine)" }
           try { "JSON " + (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version).Content } catch { "JSON failed: $_" }
-          Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
           $d = Start-Process -FilePath (Get-Content out/driver-path) -ArgumentList "--port=4444", "--verbose", "--log-path=$PWD\out\edgedriver-B.log" -PassThru
           Start-Sleep 3
           $env:WD_CAPS = '{"browserName":"webview2","ms:edgeOptions":{"debuggerAddress":"127.0.0.1:9222"}}'
@@ -54,33 +41,3 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: debug-windows, path: out/ }
-  linux-startup:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          gh release download $TAG --repo $GITHUB_REPOSITORY -D assets -p "*.deb"
-          sudo timeout 150 apt-get update -qq || true
-          sudo NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb x11-utils strace ./assets/*.deb
-          Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
-      - name: time to window, three ways
-        env: { DISPLAY: ":99" }
-        run: |
-          win() { xwininfo -root -tree 2>/dev/null | grep -q '"easyPrax"'; }
-          try() { # label, command...
-            label=$1; shift; d=$(mktemp -d); start=$(date +%s.%N)
-            EASYPRAX_DATA_DIR=$d "$@" > out-$label.log 2>&1 & pid=$!
-            until win || [ $(echo "$(date +%s.%N) - $start > 90" | bc) = 1 ]; do sleep 0.2; done
-            echo "$label: window after $(echo "$(date +%s.%N) - $start" | bc) s"
-            pkill -x easyprax; sleep 2; pkill -9 -x easyprax; pkill -f WebKit; wait $pid 2>/dev/null; sleep 1
-          }
-          try plain /usr/bin/easyprax
-          try second /usr/bin/easyprax
-          try dbus dbus-run-session -- /usr/bin/easyprax
-          try nonet unshare -rn /usr/bin/easyprax || true
-          G_MESSAGES_DEBUG=all try gdebug /usr/bin/easyprax
-          try strace strace -f -tt -e trace=connect,poll,ppoll,futex,execve -o strace.txt /usr/bin/easyprax
-          echo "--- gdebug log (first 60 lines)"; head -60 out-gdebug.log | cut -c1-250
-          echo "--- strace: connect/execve, and gaps > 2 s"; grep -E 'connect\(|execve\(' strace.txt | cut -c1-220 | head -40
-          awk '{split($2,t,":"); s=t[1]*3600+t[2]*60+t[3]; if (p && s-p>2) print "GAP " s-p " s before: " substr($0,1,220); p=s}' strace.txt | head -20
