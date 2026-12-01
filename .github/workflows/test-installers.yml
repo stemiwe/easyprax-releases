@@ -112,7 +112,9 @@ jobs:
           ls -la assets
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
       - name: tools (Xvfb, WebKitWebDriver, xdotool)
+        timeout-minutes: 10
         run: |
+          echo 'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/80-retries >/dev/null
           sudo apt-get update -q >/dev/null
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q xvfb imagemagick xdotool x11-utils webkit2gtk-driver file >/dev/null
           Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
