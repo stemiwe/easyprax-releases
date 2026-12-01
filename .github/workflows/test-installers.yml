@@ -62,26 +62,32 @@ jobs:
         name: launch (alive 20 s, window, no error dialog)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: ./tests/windows.ps1 launch $env:VERSION assets out
-      - uses: actions/cache@v6
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        with:
-          path: ~/.cargo/bin/tauri-driver.exe
-          key: tauri-driver-windows-v2
       - id: walk
-        name: UI walk (tauri-driver + msedgedriver)
+        name: UI walk (msedgedriver attached to the app)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          if (-not (Test-Path ~/.cargo/bin/tauri-driver.exe)) { cargo install tauri-driver --locked --quiet }
           ./tests/windows.ps1 driver $env:VERSION assets out
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          # WebView2 >= 150 ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS (how msedgedriver/tauri-driver open DevTools) when
+          # the host is elevated, as on GitHub runners (tauri-apps/wry#1782). An HKLM policy still counts, so the app is
+          # started here with a fixed DevTools port (this throwaway runner only) and msedgedriver attaches to it.
+          $k = "HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+          New-Item -Force -Path $k | Out-Null
+          New-ItemProperty -Force -Path $k -Name "easyprax.exe" -Value "--remote-debugging-port=9222" -PropertyType String | Out-Null
+          Get-Process easyprax, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $env:EASYPRAX_DATA_DIR = Join-Path $env:RUNNER_TEMP "walk-data"
           New-Item -ItemType Directory -Force $env:EASYPRAX_DATA_DIR | Out-Null
-          $drv = Start-Process -FilePath ~/.cargo/bin/tauri-driver.exe -ArgumentList "--native-driver", (Get-Content out/driver-path) -PassThru -RedirectStandardOutput out/tauri-driver.out.log -RedirectStandardError out/tauri-driver.err.log
+          $app = Start-Process -FilePath (Get-Content out/app-path) -PassThru
+          $up = $false
+          for ($i = 0; $i -lt 60 -and -not $up; $i++) { try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version | Out-Null; $up = $true } catch { Start-Sleep 1 } }
+          if (-not $up) { Write-Host "FAIL: the app's DevTools port 9222 did not open"; exit 1 }
+          $drv = Start-Process -FilePath (Get-Content out/driver-path) -ArgumentList "--port=4444", "--log-path=$PWD\out\msedgedriver.log" -PassThru
           Start-Sleep 3
+          $env:WD_CAPS = '{"browserName":"webview2","ms:edgeOptions":{"debuggerAddress":"127.0.0.1:9222"}}'
           node tests/walk.mjs (Get-Content out/app-path) $env:VERSION out/walk-windows
           $code = $LASTEXITCODE
-          Stop-Process -Id $drv.Id -Force -ErrorAction SilentlyContinue
-          Get-Process easyprax, msedgedriver, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $drv.Id, $app.Id -Force -ErrorAction SilentlyContinue
+          Get-Process easyprax, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           exit $code
       - name: summary
         if: always()
