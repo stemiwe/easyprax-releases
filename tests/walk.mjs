@@ -61,7 +61,10 @@ let marks = 0;
 async function find(what, finder, args = [], ms = 30000) {
   const id = `m${++marks}`;
   await until(what, `const el = (function () { ${finder} }).apply(null, arguments[1]); if (!el) return false; el.setAttribute("data-wd", arguments[0]); return true;`, [id, args], ms);
-  return (await wd("POST", `${S}/element`, { using: "css selector", value: `[data-wd="${id}"]` }))[EL];
+  const ref = await wd("POST", `${S}/element`, { using: "css selector", value: `[data-wd="${id}"]` });
+  const el = ref?.[EL] ?? ref?.ELEMENT ?? Object.values(ref ?? {})[0];
+  if (!el) throw new Error(`driver gave no element reference for ${what}: ${JSON.stringify(ref)}`);
+  return el;
 }
 const byCss = (css) => `return document.querySelector(${JSON.stringify(css)})`;
 async function clickEl(id, css) {
