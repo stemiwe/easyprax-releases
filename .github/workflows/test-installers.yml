@@ -140,10 +140,10 @@ jobs:
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
           if [ "${{ matrix.fmt }}" = appimage ] && ! ldconfig -p | grep -q libfuse.so.2; then export APPIMAGE_EXTRACT_AND_RUN=1; fi
           export EASYPRAX_DATA_DIR=$RUNNER_TEMP/walk-data; mkdir -p "$EASYPRAX_DATA_DIR"
-          ~/.cargo/bin/tauri-driver > out/tauri-driver.log 2>&1 &
+          ~/.cargo/bin/tauri-driver > out/tauri-driver.log 2>&1 & DRV=$!
           sleep 3
           code=0; node tests/walk.mjs "$(cat out/app-path)" "$VERSION" out/walk-${{ matrix.fmt }} || code=$?
-          kill %1 2>/dev/null; pkill -f WebKitWebDriver; pkill -f easyprax; true
+          kill $DRV 2>/dev/null || true; pkill -f WebKitWebDriver || true; pkill -x easyprax || true
           exit $code
       - name: summary
         if: always()
