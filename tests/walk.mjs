@@ -55,15 +55,27 @@ const FIND_BUTTON = `
   if (!root) return null;
   return [...root.querySelectorAll("button, a, [role=button]")].find((b) => b.offsetParent !== null && !b.disabled
     && (exact ? norm(b.textContent) === name : norm(b.textContent).includes(name))) ?? null;`;
+// Elements never travel through execute/sync (WebKitWebDriver and msedgedriver differ there): a script marks the
+// element with data-wd, then the driver finds it by CSS.
+let marks = 0;
+async function find(what, finder, args = [], ms = 30000) {
+  const id = `m${++marks}`;
+  await until(what, `const el = (function () { ${finder} }).apply(null, arguments[1]); if (!el) return false; el.setAttribute("data-wd", arguments[0]); return true;`, [id, args], ms);
+  return (await wd("POST", `${S}/element`, { using: "css selector", value: `[data-wd="${id}"]` }))[EL];
+}
+const byCss = (css) => `return document.querySelector(${JSON.stringify(css)})`;
+async function clickEl(id, css) {
+  try { await wd("POST", `${S}/element/${id}/click`, {}); }
+  catch { await js(`document.querySelector(arguments[0]).click()`, css); }
+}
 async function click(name, { exact = true, scope = "", ms = 30000 } = {}) {
-  const el = await until(`button "${name}"`, FIND_BUTTON, [name, exact, scope], ms);
-  try { await wd("POST", `${S}/element/${el[EL]}/click`, {}); }
-  catch { await js("arguments[0].click()", el); }
+  const id = await find(`button "${name}"`, FIND_BUTTON, [name, exact, scope], ms);
+  await clickEl(id, `[data-wd="m${marks}"]`);
 }
 async function fill(css, text) {
-  const el = await until(`field ${css}`, "return document.querySelector(arguments[0])", [css]);
-  await wd("POST", `${S}/element/${el[EL]}/clear`, {}).catch(() => {});
-  await wd("POST", `${S}/element/${el[EL]}/value`, { text });
+  const id = await find(`field ${css}`, byCss(css));
+  await wd("POST", `${S}/element/${id}/clear`, {}).catch(() => {});
+  await wd("POST", `${S}/element/${id}/value`, { text });
 }
 const text = (t, ms) => until(`text "${t}"`, "return document.body.innerText.includes(arguments[0])", [t], ms);
 const go = (hash) => js("location.hash = arguments[0]", hash);
@@ -74,7 +86,7 @@ const PDF_DRAWN = `
   let dark = 0;
   for (let i = 0; i < d.length; i += 28) if (d[i + 3] > 0 && d[i] + d[i + 1] + d[i + 2] < 380) dark++;
   return dark > 200;`;
-const ackDialogs = async () => { for (let i = 0; i < 3; i++) { const b = await js(FIND_BUTTON, "Verstanden", true, ""); if (!b) break; await js("arguments[0].click()", b); await sleep(500); } };
+const ackDialogs = async () => { for (let i = 0; i < 3; i++) { const b = await js(`const b = (function () { ${FIND_BUTTON} }).apply(null, arguments); if (b) b.click(); return !!b;`, "Verstanden", true, ""); if (!b) break; await sleep(500); } };
 
 try {
   await text("Willkommen", 90000);
@@ -95,8 +107,8 @@ try {
   await until("recovery sheet PDF drawn", PDF_DRAWN, ["dialog[open]"], 60000);
   await shot("recovery-sheet");
   await click("Schließen", { scope: "dialog[open]" });
-  const box = await until("checkbox", "return [...document.querySelectorAll('input[type=checkbox]')].find(b => b.offsetParent !== null) ?? null");
-  await wd("POST", `${S}/element/${box[EL]}/click`, {}).catch(() => js("arguments[0].click()", box));
+  const box = await find("checkbox", "return [...document.querySelectorAll('input[type=checkbox]')].find(b => b.offsetParent !== null) ?? null");
+  await clickEl(box, `[data-wd="m${marks}"]`);
   await click("Weiter");
   const labels = await until("confirm fields", "const l = [...document.querySelectorAll('.keygroups label')]; return l.length ? l.map(x => x.textContent.replace(/\\D/g, '')) : null");
   for (let i = 0; i < labels.length; i++) await fill(`.keygroups label:nth-of-type(${i + 1}) input`, groups[Number(labels[i]) - 1]);
@@ -128,8 +140,7 @@ try {
   await shot("client");
   step("client created");
   await click("Neue Sitzung", { exact: false });
-  const ta = await until("session text field", "return document.querySelector('textarea')");
-  await wd("POST", `${S}/element/${ta[EL]}/value`, { text: "Erstgespräch (CI-Test, erfunden)." });
+  await fill("textarea", "Erstgespräch (CI-Test, erfunden).");
   await click("Speichern");
   await click("Rechnung erstellen");
   await until("invoice PDF drawn", PDF_DRAWN, [""], 60000);

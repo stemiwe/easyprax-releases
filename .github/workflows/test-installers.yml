@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: download assets
         run: |
           for i in 1 2 3 4 5; do gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -D assets --clobber && break; sleep 30; done
@@ -45,7 +45,7 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: download installer
         run: |
           for ($i = 0; $i -lt 5; $i++) { gh release download $env:TAG --repo $env:GITHUB_REPOSITORY -D assets -p "*-setup.exe" --clobber; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 30 }
@@ -62,7 +62,7 @@ jobs:
         name: launch (alive 20 s, window, no error dialog)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: ./tests/windows.ps1 launch $env:VERSION assets out
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         with:
           path: ~/.cargo/bin/tauri-driver.exe
@@ -87,7 +87,7 @@ jobs:
         if: always()
         run: |
           "### Windows $env:TAG`n| step | result |`n|---|---|`n| install | ${{ steps.install.outcome }} |`n| imports | ${{ steps.imports.outcome }} |`n| launch | ${{ steps.launch.outcome }} |`n| UI walk | ${{ steps.walk.outcome }} |" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows
@@ -104,7 +104,7 @@ jobs:
         os: [ubuntu-22.04, ubuntu-24.04]
         fmt: [deb, appimage]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: download installer
         run: |
           pat='*.AppImage'; [ "${{ matrix.fmt }}" = deb ] && pat='*.deb'
@@ -114,7 +114,7 @@ jobs:
       - name: tools (Xvfb, WebKitWebDriver, xdotool)
         run: |
           sudo apt-get update -q >/dev/null
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q xvfb imagemagick xdotool webkit2gtk-driver file >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q xvfb imagemagick xdotool x11-utils webkit2gtk-driver file >/dev/null
           Xvfb :99 -screen 0 1280x900x24 >/dev/null 2>&1 &
           echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - id: glibc
@@ -128,7 +128,7 @@ jobs:
         name: launch (alive 20 s, window, webview)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bash tests/linux.sh launch ${{ matrix.fmt }} "$VERSION" assets out
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         with:
           path: ~/.cargo/bin/tauri-driver
@@ -150,7 +150,7 @@ jobs:
         run: |
           printf '### %s %s %s\n| step | result |\n|---|---|\n| GLIBC | %s |\n| install | %s |\n| launch | %s |\n| UI walk | %s |\n' \
             "${{ matrix.os }}" "${{ matrix.fmt }}" "$TAG" "${{ steps.glibc.outcome }}" "${{ steps.install.outcome }}" "${{ steps.launch.outcome }}" "${{ steps.walk.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ matrix.os }}-${{ matrix.fmt }}

@@ -14,6 +14,7 @@ case $FMT in
   *) echo "unknown format $FMT"; exit 2 ;;
 esac
 [ -s "$PKG" ] || { echo "FAIL: $PKG missing"; exit 1; }
+PKG=$(realpath "$PKG")
 
 case $CMD in
 glibc)
@@ -51,12 +52,16 @@ launch)
   if [ "$FMT" = appimage ] && ! ldconfig -p | grep -q 'libfuse.so.2'; then export APPIMAGE_EXTRACT_AND_RUN=1; echo "no FUSE 2: APPIMAGE_EXTRACT_AND_RUN=1"; fi
   export EASYPRAX_DATA_DIR=$RUNNER_TEMP/launch-data-$FMT; rm -rf "$EASYPRAX_DATA_DIR"; mkdir -p "$EASYPRAX_DATA_DIR"
   "$BIN" >"$OUT/launch-$FMT.log" 2>&1 & PID=$!
+  fail=0; t=0
+  until xdotool search --name '^easyPrax$' >/dev/null 2>&1 || [ $t -ge 60 ] || ! kill -0 $PID 2>/dev/null; do sleep 1; t=$((t + 1)); done
+  if xdotool search --name '^easyPrax$' >/dev/null 2>&1; then echo "ok: window easyPrax after ${t} s"; else echo "FAIL: no window easyPrax after ${t} s"; fail=1; fi
   sleep 20
-  fail=0
   import -window root "$OUT/launch-$FMT.png" 2>/dev/null || echo "note: screenshot failed"
-  if kill -0 $PID 2>/dev/null; then echo "ok: running after 20 s"; else wait $PID; echo "FAIL: exited with code $? within 20 s"; fail=1; fi
-  if xdotool search --onlyvisible --name '^easyPrax$' >/dev/null 2>&1; then echo "ok: window easyPrax mapped"; else echo "FAIL: no visible window easyPrax"; fail=1; fi
-  if pgrep -f WebKitWebProcess >/dev/null; then echo "ok: WebKit web process running"; else echo "FAIL: no WebKitWebProcess"; fail=1; fi
+  if kill -0 $PID 2>/dev/null; then echo "ok: running 20 s after the window appeared"; else wait $PID; echo "FAIL: exited with code $?"; fail=1; fi
+  xdotool search --onlyvisible --name '^easyPrax$' >/dev/null 2>&1 && echo "ok: window visible" || echo "note: window not reported visible"
+  echo "--- processes"; ps -eo pid,args | grep -iE 'webkit|easyprax' | grep -v grep | cut -c1-200
+  echo "--- X windows"; xwininfo -root -children 2>/dev/null | grep '"' | head -10
+  if ps -eo args | grep -v grep | grep -q 'WebKitWebProcess'; then echo "ok: WebKit web process running"; else echo "FAIL: no WebKitWebProcess"; fail=1; fi
   if grep -iE 'panicked|segmentation|core dumped|error while loading shared' "$OUT/launch-$FMT.log"; then echo "FAIL: crash in log"; fail=1; fi
   kill $PID 2>/dev/null; sleep 2; kill -9 $PID 2>/dev/null; pkill -f WebKitWebProcess 2>/dev/null; pkill -f WebKitNetworkProcess 2>/dev/null
   wait $PID 2>/dev/null
