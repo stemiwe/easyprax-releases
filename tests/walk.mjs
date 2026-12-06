@@ -81,8 +81,9 @@ async function click(name, { exact = true, scope = "", ms = 30000 } = {}) {
 async function fill(css, text) {
   const id = await find(`field ${css}`, byCss(css));
   await wd("POST", `${S}/element/${id}/clear`, {}).catch(() => {});
-  // clear blurs the field; a field that reformats on blur (money "0,00") would keep text: select all, then type over it
-  await wd("POST", `${S}/element/${id}/value`, { text: "\uE009a\uE000" + text });
+  // WebKitWebDriver's clear fires no input event, so a bound field (money "0,00") came back: empty it via JS too
+  await js("const e = document.querySelector(arguments[0]); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true }));", css);
+  await wd("POST", `${S}/element/${id}/value`, { text });
 }
 const text = (t, ms) => until(`text "${t}"`, "return document.body.innerText.includes(arguments[0])", [t], ms);
 const go = (hash) => js("location.hash = arguments[0]", hash);
