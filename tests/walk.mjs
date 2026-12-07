@@ -132,7 +132,11 @@ try {
   await fill("#p-head", "Testpraxis CI\nMag.a Erika Beispiel\nBeispielweg 1, 1010 Wien");
   await fill("#p-holder", "Erika Beispiel");
   await fill("#p-iban", "AT00 0000 0000 0000 0000");
-  await fill("#p-fee", "90");
+  await click("Speichern", { scope: "form" });
+  await text("Einstellungen gespeichert");
+  // the standard fee lives on the clients' settings page since 0.1.3
+  await go("#/klienten/einstellungen");
+  await fill("#c-fee", "90");
   await click("Speichern", { scope: "form" });
   await text("Einstellungen gespeichert");
   step("practice settings stored");
