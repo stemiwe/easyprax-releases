@@ -1,23 +1,23 @@
 {
-  "version": "0.3.0",
-  "notes": "- WICHTIG: Bitte alle Geräte aktualisieren. Sobald ein Gerät aktualisiert ist, werden ältere Versionen nicht mehr synchronisiert, bis auch sie aktualisiert sind. Änderungen gehen dabei nicht verloren.\n- Dashboard (bisher „Übersicht“) mit den Statistiken und Karten mit kleinen Diagrammen\n- Supervisionen und Ausbildungen: in den Einstellungen einschaltbar, mit Ziel und Stand im Dashboard\n- Status der Praxis: „Eingetragen“ oder „In Ausbildung unter Supervision“\n- Abgeschlossene Rechnungen bearbeiten, solange sie nicht verschickt sind; frühere Fassungen bleiben erhalten\n- Erinnerung 10 Jahre nach der letzten Sitzung und „Daten vernichten“\n- SVNR: nur noch 4 Stellen eingeben, das Geburtsdatum wird ergänzt\n- Krankenkassen zur Auswahl\n- Einstellungen neu geordnet, mit Hilfetext auf jeder Seite\n- Tastenkürzel: Alt + unterstrichener Buchstabe, F1 für die Hilfe\n- Tour für neue Praxen (Neustart auf der Seite Hilfe), Kontakt zum Support\n- Große Fotos werden beim Hochladen verkleinert\n- Neues Logo\n- Das Dashboard zeigt, welche Geräte noch aktualisiert werden müssen",
-  "pub_date": "2026-12-18T18:19:09Z",
+  "version": "0.3.1",
+  "notes": "Version 0.3.1: Nutzungsbedingungen.\n- Vor der ersten Verwendung auf jedem Gerät die Nutzungsbedingungen lesen und zustimmen.\n- Der Text steht jederzeit in der Hilfe unter „Nutzungsbedingungen“.",
+  "pub_date": "2026-12-20T07:46:21Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazIyejZja05TYVlnTGJ1bnpjV2VCMWlFTXQ1cGF5czJNQ0kxOS9RbVlWNTRhSlEwdWRFRTRKb2dWY0dNUVVtdWhDdFZkL0djY05Yazc3Lzh4cXhzSWcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE3OTQ4CWZpbGU6ZWFzeVByYXhfMC4zLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4wCkMxbUplVXQ4SkpER3JmQmlmZmpkWVVXYWs1VW5ZVExZYWJ0ZnI3SldwRXZQNWZBbFRtQlphT0VWYnpDdmVOYy9JS0p0YUplU2RzMlBWME4wL1FsbENRPT0K",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.0/easyPrax_0.3.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaa3hLVm1YQkpyQlkrTE5mQnNPd2JNVlZ2YTVlcjE1SG53RFdoNDFTQ0N3V2ozRjkxY0Y4a0l6MndwSnF4TkNzY2drT0poRGVaUmw5MnUzMkpycW5WaXcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzUyNzc0CWZpbGU6ZWFzeVByYXhfMC4zLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4xCm5VanYzY3NrZVIyakRtZ1V3Q1pBTnpXVitSYlJZbk5hUnY3RWtWZW5UM3lraXhqdTl3bFR0VDFxakZVU0VZQlV3dmFLaDNXWE9XSExnSm5Mc1c2QUFnPT0K",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.1/easyPrax_0.3.1_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazIyejZja05TYVlnTGJ1bnpjV2VCMWlFTXQ1cGF5czJNQ0kxOS9RbVlWNTRhSlEwdWRFRTRKb2dWY0dNUVVtdWhDdFZkL0djY05Yazc3Lzh4cXhzSWcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE3OTQ4CWZpbGU6ZWFzeVByYXhfMC4zLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4wCkMxbUplVXQ4SkpER3JmQmlmZmpkWVVXYWs1VW5ZVExZYWJ0ZnI3SldwRXZQNWZBbFRtQlphT0VWYnpDdmVOYy9JS0p0YUplU2RzMlBWME4wL1FsbENRPT0K",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.0/easyPrax_0.3.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaa3hLVm1YQkpyQlkrTE5mQnNPd2JNVlZ2YTVlcjE1SG53RFdoNDFTQ0N3V2ozRjkxY0Y4a0l6MndwSnF4TkNzY2drT0poRGVaUmw5MnUzMkpycW5WaXcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzUyNzc0CWZpbGU6ZWFzeVByYXhfMC4zLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMy4xCm5VanYzY3NrZVIyakRtZ1V3Q1pBTnpXVitSYlJZbk5hUnY3RWtWZW5UM3lraXhqdTl3bFR0VDFxakZVU0VZQlV3dmFLaDNXWE9XSExnSm5Mc1c2QUFnPT0K",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.1/easyPrax_0.3.1_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazFHaCtXdUN2S2VvRFZ4VURrUUEwUDkxclhjTi9tSFlYVXZFZG5pSzRrQVEyV3Zrb0tCV29jZlNDbFZIdk03Y3lRbEF4RmJTcEs5TUV2MVFnZlQxMlE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE3OTQ5CWZpbGU6ZWFzeVByYXhfMC4zLjBfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMApxQkF1MVIxYThRaU8wNXBJNFVVKytWZDU3RGhieEp1NWl6TG0xU2ozd1IrUDJVcXdCd3JxaVh1ME5nR3JaWGdQMktLb2tBYmtaVGJhNGp1Nk9XcFdEQT09Cg==",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.0/easyPrax_0.3.0_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaa3dtVG1Qd0lsRzZFZ3V0Ly93cnFtcm1VdzBFbmsxODU5eUFHaGJaTS9rOERDS0hPL0hYQkdoM3JtZXBkVER5TG9XZTlpbTBkZWNsZ0o0bWg4MmtUT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzUyNzgwCWZpbGU6ZWFzeVByYXhfMC4zLjFfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMQpiU2UyV3lhaFV3eWtyUmFzYys1czVUVzZBV3U4Zk50TExlTHhVVjhaeS9BL1lER3U0LzJuSG96U3h0NjdZeG1hdmRmcjFjRGdqSEgrNER6WTlEaFJCZz09Cg==",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.1/easyPrax_0.3.1_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazFHaCtXdUN2S2VvRFZ4VURrUUEwUDkxclhjTi9tSFlYVXZFZG5pSzRrQVEyV3Zrb0tCV29jZlNDbFZIdk03Y3lRbEF4RmJTcEs5TUV2MVFnZlQxMlE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NjE3OTQ5CWZpbGU6ZWFzeVByYXhfMC4zLjBfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMApxQkF1MVIxYThRaU8wNXBJNFVVKytWZDU3RGhieEp1NWl6TG0xU2ozd1IrUDJVcXdCd3JxaVh1ME5nR3JaWGdQMktLb2tBYmtaVGJhNGp1Nk9XcFdEQT09Cg==",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.0/easyPrax_0.3.0_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaa3dtVG1Qd0lsRzZFZ3V0Ly93cnFtcm1VdzBFbmsxODU5eUFHaGJaTS9rOERDS0hPL0hYQkdoM3JtZXBkVER5TG9XZTlpbTBkZWNsZ0o0bWg4MmtUT2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NzUyNzgwCWZpbGU6ZWFzeVByYXhfMC4zLjFfYW1kNjQuQXBwSW1hZ2UJdmVyc2lvbjowLjMuMQpiU2UyV3lhaFV3eWtyUmFzYys1czVUVzZBV3U4Zk50TExlTHhVVjhaeS9BL1lER3U0LzJuSG96U3h0NjdZeG1hdmRmcjFjRGdqSEgrNER6WTlEaFJCZz09Cg==",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.3.1/easyPrax_0.3.1_amd64.AppImage"
     }
   }
 }
