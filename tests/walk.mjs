@@ -80,6 +80,11 @@ async function click(name, { exact = true, scope = "", ms = 30000 } = {}) {
 }
 async function fill(css, text) {
   const id = await find(`field ${css}`, byCss(css));
+  const editable = await js("const e = document.querySelector(arguments[0]); return !!e && e.isContentEditable;", css);
+  if (editable) {
+    await js("const e = document.querySelector(arguments[0]); e.focus(); e.innerText = arguments[1]; e.dispatchEvent(new Event('input', { bubbles: true }));", css, text);
+    return;
+  }
   await wd("POST", `${S}/element/${id}/clear`, {}).catch(() => {});
   // WebKitWebDriver's clear fires no input event, so a bound field (money "0,00") came back: empty it via JS too
   await js("const e = document.querySelector(arguments[0]); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true }));", css);
@@ -94,9 +99,27 @@ const PDF_DRAWN = `
   let dark = 0;
   for (let i = 0; i < d.length; i += 28) if (d[i + 3] > 0 && d[i] + d[i + 1] + d[i + 2] < 380) dark++;
   return dark > 200;`;
-const ackDialogs = async () => { for (let i = 0; i < 3; i++) { const b = await js(`const b = (function () { ${FIND_BUTTON} }).apply(null, arguments); if (b) b.click(); return !!b;`, "Verstanden", true, ""); if (!b) break; await sleep(500); } };
+const ackDialogs = async () => {
+  for (let i = 0; i < 6; i++) {
+    let clicked = false;
+    for (const label of ["Verstanden", "Tour beenden"]) {
+      const b = await js(`const b = (function () { ${FIND_BUTTON} }).apply(null, arguments); if (b) b.click(); return !!b;`, label, true, "");
+      if (b) { clicked = true; await sleep(400); }
+    }
+    if (!clicked) break;
+  }
+};
 
 try {
+  // 0.3.1+: Nutzungsbedingungen gate appears before Willkommen on a fresh device
+  const first = await until("terms or welcome", "const t = document.body.innerText; return t.includes('Nutzungsbedingungen') ? 'terms' : (t.includes('Willkommen') ? 'welcome' : false)", [], 90000);
+  if (first === "terms") {
+    await shot("terms");
+    const box = await find("terms checkbox", "return [...document.querySelectorAll('input[type=checkbox]')].find(b => b.offsetParent !== null) ?? null");
+    await clickEl(box, `[data-wd="m${marks}"]`);
+    await click("Zustimmen und weiter");
+    step("terms accepted");
+  }
   await text("Willkommen", 90000);
   await shot("welcome");
   step("app started, welcome page");
@@ -123,23 +146,22 @@ try {
   await click("Einrichtung abschließen");
   await until("main navigation", "return !!document.querySelector('nav.main')", [], 120000);
   await sleep(1500);
-  await shot("dashboard");
   await ackDialogs();
+  await shot("dashboard");
   step("setup confirmed, app unlocked");
 
-  // ---- practice settings ----
+  // ---- practice & invoice settings ----
   await go("#/einstellungen/praxis");
   await fill("#p-head", "Testpraxis CI\nMag.a Erika Beispiel\nBeispielweg 1, 1010 Wien");
+  await click("Speichern", { scope: "form" });
+  await text("Einstellungen gespeichert");
+  await go("#/einstellungen/rechnungen");
   await fill("#p-holder", "Erika Beispiel");
   await fill("#p-iban", "AT00 0000 0000 0000 0000");
-  await click("Speichern", { scope: "form" });
-  await text("Einstellungen gespeichert");
-  // the standard fee lives on the clients' settings page since 0.1.3
-  await go("#/klienten/einstellungen");
   await fill("#c-fee", "90");
   await click("Speichern", { scope: "form" });
-  await text("Einstellungen gespeichert");
-  step("practice settings stored");
+  await text("Rechnungseinstellungen gespeichert");
+  step("practice and invoice settings stored");
 
   // ---- client, session, invoice ----
   await go("#/klienten/neu");
@@ -152,7 +174,9 @@ try {
   await shot("client");
   step("client created");
   await click("Neue Sitzung", { exact: false });
-  await fill("textarea", "Erstgespräch (CI-Test, erfunden).");
+  await until("session form", "return !!document.querySelector('#s-kind')");
+  await js("const s = document.querySelector('#s-kind'); if (s && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); }");
+  await fill(".rt-area", "Erstgespräch (CI-Test, erfunden).");
   await click("Speichern");
   await click("Rechnung erstellen");
   await until("invoice PDF drawn", PDF_DRAWN, [""], 60000);
@@ -168,13 +192,21 @@ try {
   await shot("invoice-final");
   step(`invoice ${number} finalised without mail, stored PDF drawn`);
 
+  // ---- calendar & finance smoke check ----
+  await go("#/kalender");
+  await text("Kalender");
+  await go("#/finanzen");
+  await text("Finanzen");
+  await shot("finance");
+  step("calendar and finance pages opened");
+
   // ---- version ----
-  await go("#/system/ueber");
+  await go("#/einstellungen/ueber");
   await text("Über easyPrax");
   const shown = await js("const dt = [...document.querySelectorAll('dt')].find(d => d.textContent.trim() === 'Version'); return dt?.nextElementSibling?.textContent ?? ''");
   await shot("about");
-  if (!shown.trim().startsWith(version)) throw new Error(`System → Über shows "${shown.trim()}", expected ${version}`);
-  step(`System → Über: ${shown.trim()}`);
+  if (!shown.trim().startsWith(version)) throw new Error(`Einstellungen → Über shows "${shown.trim()}", expected ${version}`);
+  step(`Einstellungen → Über: ${shown.trim()}`);
   console.log("WALK OK");
 } catch (e) {
   await shot("failure");
