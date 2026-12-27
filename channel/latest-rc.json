@@ -1,23 +1,23 @@
 {
-  "version": "0.5.0-rc.1",
-  "notes": "Version 0.5.0-rc.1 (Testversion): Finanzen, Berichte, Status psychicus, Kassenanträge, Mahnungen, Storno & mehr.\n- Finanzen: Einnahmen/Ausgaben mit Belegen, wiederkehrende Buchungen, Fahrtenbuch mit Kilometergeld und Taggeld, USt-Übersicht (Ist/Soll), Bankimport und 5-Blatt-Excel-Export für die Steuerberatung.\n- Rechnungen: USt-Sätze pro Dienstleistung, Storno/Gutschrift, Mahnungen (Stufen 1–3) als PDF und Mail, Briefpapier als Hintergrund sowie Leistungsnachweise (Klient:in / Krankenkasse).\n- Berichte & Kassenanträge: Vorlagen mit Geschlechteranpassung und Abschluss-Sperre, Status-psychicus-Assistent (14 Kategorien), Testkatalog & Ergebnisse, Kassenanträge mit Datenblatt-PDF, Kontingent-Zähler und Dashboard-Erinnerungen.\n- Praxisalltag: Warteliste mit Übernahme, Familien/Paare, Klienten-Zusatzfelder, Chronologie mit „Alle Sitzungsnotizen kopieren“, Skizzen-Zeichentool in Sitzungen und Terminstatus „Nicht erschienen“.\n- Sicherheits- und Fehlerbehebungen in Sync, Backup, Export, Kalender, Videolinks und Mail-Übergabe.",
-  "pub_date": "2026-12-27T12:44:01Z",
+  "version": "0.5.0-rc.2",
+  "notes": "Version 0.5.0-rc.2 (Testversion): Server-Bereinigung (Art. 17 DSGVO) + alle 0.5.0-Funktionen.\n- Sync-Server bereinigen: ersetzt ältere verschlüsselte Pakete am Server durch einen aktuellen verschlüsselten Stand und löscht ungenutzte Dateien endgültig (automatisch nach „Daten vernichten“ sowie manuell unter Einstellungen → Geräte).\n- Finanzen (Buchungen, Wiederkehrend, Fahrtenbuch + Taggeld, USt Ist/Soll, Bankimport, 5-Blatt-Excel-Export), USt/Storno/Mahnungen/Briefpapier/Leistungsnachweis, Berichte + Status psychicus + Tests + Kassenanträge/Kontingente, Warteliste, Familien/Paare, Zusatzfelder, Chronologie und Skizzen.",
+  "pub_date": "2026-12-27T15:02:55Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaay9XVlVjemRzdm14RjVSNGlFditPdlIxTFZnTXp6eFBIT1BwOWozNVd6TktFcWhQZktBM3kxdml1Ukx3Z0dzSWtNenpHZmkwTm5yMEg0VDhPc2UrS1FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1NDM4CWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAtcmMuMQpTZ3lGU2xmVXdrbVlld2RCNUhhdUk2eXRQYXdXUjBmRXpjWUswTmZPeDdzMkJwVEtyZitIby9TOXVMdlB0N2VzSDR2TXhxbXdnUHgyN1JjUTFKdWVEQT09Cg==",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.1/easyPrax_0.5.0-rc.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaays0QWZMVkxyOFEyL1ladE5lMUVkTjVzS1orR2F5S1ZnSGlmRkhlT3c2a05nODZtd2ltQnJZSmVFVU1jaEltNWlSTzN0b1pITjBzbm5RVUN6WXFxNlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzgzNzcyCWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAtcmMuMgp5bDd0c3NmUy9LMVdoTzZlWXhvVUNDL0I2NEVoYUJQWHlwVjdWRWE2Q2hOTEtPYXRMZzZ5M043TjRRU0tZRlZMWDdpMFB1TGs1bUxUU3pzMm5CV3ZCZz09Cg==",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.2/easyPrax_0.5.0-rc.2_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaay9XVlVjemRzdm14RjVSNGlFditPdlIxTFZnTXp6eFBIT1BwOWozNVd6TktFcWhQZktBM3kxdml1Ukx3Z0dzSWtNenpHZmkwTm5yMEg0VDhPc2UrS1FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1NDM4CWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAtcmMuMQpTZ3lGU2xmVXdrbVlld2RCNUhhdUk2eXRQYXdXUjBmRXpjWUswTmZPeDdzMkJwVEtyZitIby9TOXVMdlB0N2VzSDR2TXhxbXdnUHgyN1JjUTFKdWVEQT09Cg==",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.1/easyPrax_0.5.0-rc.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaays0QWZMVkxyOFEyL1ladE5lMUVkTjVzS1orR2F5S1ZnSGlmRkhlT3c2a05nODZtd2ltQnJZSmVFVU1jaEltNWlSTzN0b1pITjBzbm5RVUN6WXFxNlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzgzNzcyCWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC41LjAtcmMuMgp5bDd0c3NmUy9LMVdoTzZlWXhvVUNDL0I2NEVoYUJQWHlwVjdWRWE2Q2hOTEtPYXRMZzZ5M043TjRRU0tZRlZMWDdpMFB1TGs1bUxUU3pzMm5CV3ZCZz09Cg==",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.2/easyPrax_0.5.0-rc.2_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazlJTFUxWE95U0E0Q2dITHh1czM0T25ZRzlWYm5UYnVydTRXZmorQWp0am5LTFhhcCtMcHVxd3hiSkhFeEhqZlFubk82RjA3VDZLWnBRaGV6Vmh6cEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1NDQxCWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuNS4wLXJjLjEKSGg0VjQyUENEdFZXMFdQa3FSekNhYkxPOVExZzNhN3E0K05PQ2hJR21xUVEwbWpWRmFyVUZpNG1YRmRuSkhEb1VtWW44NTlFeW5wTDg1MFY3d3RPREE9PQo=",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.1/easyPrax_0.5.0-rc.1_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazlVaDNISEZtU0RPOXl1NmNDUG8wd1hKZFpvOEdWNTFpb3VBa2xPYmpyNGxFNWtiQTlHWVd3ZTdhemJBWXRDbUtzYWxXSlMrUDdCZ2ZBY0dyOUFMVmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzgzNzc1CWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuNS4wLXJjLjIKak9aZjFMenI1YmtpT2Q3QzJFYU54c1lxUGZNN1plb0JoVnk5ZWFPcHlsVUdjalZxaHpXUm1aQjBsT1F1cWJYMWFyZnQranNRdDNXWjJkLzFiNWpoQnc9PQo=",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.2/easyPrax_0.5.0-rc.2_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazlJTFUxWE95U0E0Q2dITHh1czM0T25ZRzlWYm5UYnVydTRXZmorQWp0am5LTFhhcCtMcHVxd3hiSkhFeEhqZlFubk82RjA3VDZLWnBRaGV6Vmh6cEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc1NDQxCWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMV9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuNS4wLXJjLjEKSGg0VjQyUENEdFZXMFdQa3FSekNhYkxPOVExZzNhN3E0K05PQ2hJR21xUVEwbWpWRmFyVUZpNG1YRmRuSkhEb1VtWW44NTlFeW5wTDg1MFY3d3RPREE9PQo=",
-      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.1/easyPrax_0.5.0-rc.1_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTelpGYVllMVpaazlVaDNISEZtU0RPOXl1NmNDUG8wd1hKZFpvOEdWNTFpb3VBa2xPYmpyNGxFNWtiQTlHWVd3ZTdhemJBWXRDbUtzYWxXSlMrUDdCZ2ZBY0dyOUFMVmdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzgzNzc1CWZpbGU6ZWFzeVByYXhfMC41LjAtcmMuMl9hbWQ2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuNS4wLXJjLjIKak9aZjFMenI1YmtpT2Q3QzJFYU54c1lxUGZNN1plb0JoVnk5ZWFPcHlsVUdjalZxaHpXUm1aQjBsT1F1cWJYMWFyZnQranNRdDNXWjJkLzFiNWpoQnc9PQo=",
+      "url": "https://github.com/stemiwe/easyprax-releases/releases/download/v0.5.0-rc.2/easyPrax_0.5.0-rc.2_amd64.AppImage"
     }
   }
 }
